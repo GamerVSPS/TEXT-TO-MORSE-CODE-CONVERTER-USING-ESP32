@@ -43,3 +43,12 @@ The ESP32 WROOM module is used in Access point configuration to obtain the text 
 | Gap between symbols (off)| 1 unit |
 | Gap between letters (off)| 3 units |
 | Gap between words (off)| 7 units |
+
+# User Interface
+<img width="1080" height="610" alt="Screenshot 2026-09-30 125012" src="https://github.com/GamerVSPS/TEXT-TO-MORSE-CODE-CONVERTER-USING-ESP32/blob/main/3.jpeg" alt="Alt text describing the image" width="500">
+<img width="1080" height="437" alt="Screenshot 2026-09-30 125012" src="https://github.com/GamerVSPS/TEXT-TO-MORSE-CODE-CONVERTER-USING-ESP32/blob/main/2.jpeg" alt="Alt text describing the image" width="500">
+
+# Serial Monitor 
+<img width="577" height="756" alt="Screenshot 2026-09-30 125012" src="https://github.com/GamerVSPS/TEXT-TO-MORSE-CODE-CONVERTER-USING-ESP32/blob/main/5.png" alt="Alt text describing the image" width="500">
+
+Circuit connection is provided as image in file 1 and 4
