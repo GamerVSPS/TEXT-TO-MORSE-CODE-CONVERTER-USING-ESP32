@@ -1,0 +1,130 @@
+
+#include <WiFi.h>
+#include <WebServer.h>
+
+// ---------- Settings ----------
+const char* ap_name     = "ESP32-AP";
+const char* ap_password = "12345678";  
+
+const int ledPin   = 2;     
+const int dotTime  = 200;   
+
+WebServer server(80);
+
+const char* letterCodes[] = {
+  ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..",
+  ".---", "-.-", ".-..", "--", "-.", "---", ".--.", "--.-", ".-.",
+  "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--.."
+};
+
+const char* numberCodes[] = {
+  "-----", ".----", "..---", "...--", "....-",
+  ".....", "-....", "--...", "---..", "----."
+};
+
+const char* webPage = R"rawliteral(
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morse Blinker</title>
+</head>
+<body>
+  <h2>Text to Morse</h2>
+  <form action="/send" method="POST">
+    <input type="text" name="msg" placeholder="Type something" maxlength="40">
+    <input type="submit" value="Blink">
+  </form>
+</body>
+</html>
+)rawliteral";
+
+String getCode(char c) {
+  c = toupper(c);
+  if (c >= 'A' && c <= 'Z') return letterCodes[c - 'A'];
+  if (c >= '0' && c <= '9') return numberCodes[c - '0'];
+  return "";
+}
+
+String makeMorseText(String message) {
+  String result = "";
+  for (int i = 0; i < message.length(); i++) {
+    if (message[i] == ' ') {
+      result += "/ ";               
+    } else {
+      String code = getCode(message[i]);
+      if (code != "") result += code + " ";
+    }
+  }
+  return result;
+}
+
+void flash(int duration) {
+  digitalWrite(ledPin, HIGH);
+  delay(duration);
+  digitalWrite(ledPin, LOW);
+  delay(dotTime);                   
+}
+
+void blinkMessage(String message) {
+  for (int i = 0; i < message.length(); i++) {
+    if (message[i] == ' ') {
+      delay(dotTime * 4);
+      continue;
+    }
+
+    String code = getCode(message[i]);
+    for (int j = 0; j < code.length(); j++) {
+      if (code[j] == '.') flash(dotTime);        
+      else                flash(dotTime * 3);    
+    }
+    delay(dotTime * 2);
+  }
+}
+
+void showHomePage() {
+  server.send(200, "text/html", webPage);
+}
+
+void receiveMessage() {
+  if (!server.hasArg("msg")) {
+    server.send(400, "text/plain", "Nothing received");
+    return;
+  }
+
+  String message = server.arg("msg");
+  message.trim();
+
+  String morse = makeMorseText(message);
+  Serial.println("Text:  " + message);
+  Serial.println("Morse: " + morse);
+
+  server.send(200, "text/html",
+    "<p>Text: " + message + "</p>"
+    "<p>Morse: " + morse + "</p>"
+    "<a href='/'>Back</a>");
+
+  blinkMessage(message);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(ledPin, OUTPUT);
+  digitalWrite(ledPin, LOW);
+
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(ap_name, ap_password);
+  Serial.print("Connect to ");
+  Serial.print(ap_name);
+  Serial.print(" and open http://");
+  Serial.println(WiFi.softAPIP());
+
+  server.on("/", HTTP_GET, showHomePage);
+  server.on("/send", HTTP_POST, receiveMessage);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();   
+}
